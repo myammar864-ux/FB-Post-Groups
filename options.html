@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - FB Group Poster</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-wrap">
+          <img src="icons/icon48.png" alt="FB Group Poster" class="brand-logo">
+          <div class="brand-text">
+            <h1 class="brand-title">FB Group Poster</h1>
+            <span class="brand-badge">المرحلة 6 (مبسط)</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">لوحة المتابعة</span>
+        </button>
+        <button class="nav-item" data-tab="groups">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">الجروبات</span>
+        </button>
+        <button class="nav-item" data-tab="posts">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">المنشورات</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">الإعدادات</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <span class="nav-icon">📜</span>
+          <span class="nav-label">السجل والتقارير</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="extension-status-pill">
+          <span class="status-indicator-dot online"></span>
+          <span>الإضافة تعمل محلياً 100%</span>
+        </div>
+        <a href="https://wa.me/201110955701" target="_blank" rel="noopener noreferrer" class="sidebar-support-link">
+          <span>💬 الدعم الفني:</span>
+          <strong dir="ltr">01110955701</strong>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOP HEADER BAR -->
+      <header class="top-header">
+        <div class="header-breadcrumb">
+          <h2 id="headerCurrentTabTitle" class="current-page-title">لوحة المتابعة</h2>
+          <span id="headerCurrentTabSubtitle" class="page-subtitle">نظرة عامة على حالة النشر والمجموعات الحالية</span>
+        </div>
+
+        <div class="header-actions">
+          <!-- Live Run Quick Indicator -->
+          <div id="headerRunIndicator" class="run-indicator-badge idle">
+            <span class="indicator-dot"></span>
+            <span id="headerRunStatusText">النشر: خامل</span>
+          </div>
+
+          <button id="btnOpenManualRunModal" class="btn btn-primary btn-run-manual">
+            <span class="btn-icon">🚀</span>
+            <span>بدء النشر الآن</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: لوحة المتابعة (Dashboard) -->
+      <div id="tab-dashboard" class="tab-pane active">
+        <!-- Live Run Card -->
+        <div class="content-card mb-4 live-run-card">
+          <div class="card-header flex justify-between items-center">
+            <div class="run-header-titles">
+              <h3 class="card-title">طابور النشر المباشر</h3>
+              <span id="dashRunStatusBadge" class="badge badge-subtle">جاهز (خامل)</span>
+              <span id="dashCurrentStageBadge" class="badge badge-stage hidden">يقرأ الصفحة</span>
+            </div>
+            <div class="run-header-countdown">
+              <span id="dashCountdownTimer" class="countdown-tag hidden">الجروب التالي بعد: 00:00</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="run-progress-wrap mb-3">
+              <div class="progress-labels-row">
+                <span id="dashCurrentGroupName" class="active-group-label">لا توجد عملية نشر جارية حالياً</span>
+                <span id="dashProgressPercent" class="percent-label">0%</span>
+              </div>
+              <div class="progress-track-lg">
+                <div id="dashProgressBarFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Mini stats row -->
+            <div class="dash-mini-stats-grid mb-3">
+              <div class="mini-stat-card border-green">
+                <span class="stat-num text-success" id="dashStatVerified">0</span>
+                <span class="stat-name">تم النشر ✓</span>
+              </div>
+              <div class="mini-stat-card border-red">
+                <span class="stat-num text-danger" id="dashStatFailed">0</span>
+                <span class="stat-name">كانسل ❌</span>
+              </div>
+              <div class="mini-stat-card border-blue">
+                <span class="stat-num text-muted" id="dashStatRemaining">0</span>
+                <span class="stat-name">متبقي في الطابور 📋</span>
+              </div>
+            </div>
+
+            <!-- Controls row -->
+            <div class="run-controls-row">
+              <button id="dashBtnPause" class="btn btn-warning hidden">⏸️ إيقاف مؤقت</button>
+              <button id="dashBtnResume" class="btn btn-success hidden">▶️ استئناف</button>
+              <button id="dashBtnSkip" class="btn btn-outline hidden">⏭️ تخطي الجروب الحالي</button>
+              <button id="dashBtnStop" class="btn btn-danger hidden">⏹️ إلغاء الطابور</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Results Card -->
+        <div class="content-card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">نتائج الجلسة الحالية</h3>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-container max-h-350">
+              <table class="data-table" id="dashResultsTable">
+                <thead>
+                  <tr>
+                    <th>المجموعة</th>
+                    <th>الحالة والتوثيق</th>
+                    <th>الوقت</th>
+                    <th>ملاحظات وتفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody id="dashResultsTbody">
+                  <tr class="empty-row">
+                    <td colspan="4" class="text-center text-muted">لا توجد نتائج مسجلة حتى الآن</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: الجروبات (Groups) -->
+      <div id="tab-groups" class="tab-pane">
+        <!-- Groups Toolbar -->
+        <div class="content-card mb-4">
+          <div class="card-body">
+            <div class="groups-filter-row">
+              <div class="search-input-wrap flex-2">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="groupSearchInput" class="form-input" placeholder="بحث بالاسم، الرابط، أو الملاحظة...">
+                <button id="groupSearchClear" class="btn-clear-search hidden">✕</button>
+              </div>
+
+              <div class="form-select-wrap flex-1">
+                <select id="groupListFilter" class="form-select">
+                  <option value="all">جميع القوائم</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="form-select-wrap flex-1">
+                <select id="groupStatusFilter" class="form-select">
+                  <option value="all">كل الحالات</option>
+                  <option value="selected">المحددة فقط (Selected)</option>
+                  <option value="unselected">غير المحددة</option>
+                  <option value="override">مخصصة المعامل</option>
+                </select>
+              </div>
+
+              <button id="btnFetchGroups" class="btn btn-primary">
+                <span class="btn-icon">📥</span>
+                <span>جلب الجروبات</span>
+              </button>
+            </div>
+
+            <!-- Fetch Progress Box -->
+            <div id="groupsFetchProgressBox" class="fetch-progress-card hidden">
+              <div class="spinner-sm"></div>
+              <div class="fetch-progress-texts">
+                <strong id="groupsFetchProgressMsg">جاري جلب المجموعات من حسابك على فيسبوك...</strong>
+                <span id="groupsFetchCount">تم العثور على: 0 مجموعة</span>
+              </div>
+            </div>
+
+            <!-- Named Lists Management Bar -->
+            <div class="named-lists-bar">
+              <div class="named-lists-header">
+                <span class="named-lists-title">🏷️ القوائم المخصصة:</span>
+                <div class="create-list-form">
+                  <input type="text" id="newListNameInput" placeholder="اسم قائمة جديدة (مثل: عقارات، تقنية)..." class="form-input form-input-sm">
+                  <button id="btnCreateList" class="btn btn-sm btn-outline">إضافة قائمة</button>
+                </div>
+              </div>
+              <div id="namedListsTagsContainer" class="named-lists-tags">
+                <!-- Dynamically populated list chips -->
+              </div>
+            </div>
+
+            <!-- Bulk Selection & Actions Bar -->
+            <div class="bulk-actions-bar">
+              <div class="selection-buttons-group">
+                <button id="btnSelectAllGroups" class="btn btn-sm btn-outline">تحديد الكل</button>
+                <button id="btnDeselectAllGroups" class="btn btn-sm btn-outline">إلغاء التحديد</button>
+                <button id="btnInvertSelection" class="btn btn-sm btn-outline">عكس التحديد</button>
+                <button id="btnSelectVisibleOnly" class="btn btn-sm btn-outline">تحديد المعروض فقط</button>
+              </div>
+
+              <div class="bulk-operations-group">
+                <select id="bulkAssignListSelect" class="form-select form-select-sm">
+                  <option value="">-- إضافة لقائمة --</option>
+                </select>
+                <button id="btnBulkAssignList" class="btn btn-sm btn-outline">تعيين</button>
+
+                <select id="bulkRemoveListSelect" class="form-select form-select-sm">
+                  <option value="">-- إزالة من قائمة --</option>
+                </select>
+                <button id="btnBulkRemoveList" class="btn btn-sm btn-outline">إزالة</button>
+
+                <button id="btnBulkDeleteGroups" class="btn btn-sm btn-danger-outline">حذف المجموعات المحددة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Groups Table Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3 class="card-title">قائمة المجموعات (<span id="groupsDisplayedCount">0</span> من <span id="groupsTotalCount">0</span>)</h3>
+            <span class="badge badge-primary">المحدد للنشر: <strong id="groupsSelectedCount">0</strong></span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-container">
+              <table class="data-table groups-table" id="groupsTable">
+                <thead>
+                  <tr>
+                    <th class="w-40"><input type="checkbox" id="thSelectAllCheckbox" title="تحديد/إلغاء الكل"></th>
+                    <th>اسم المجموعة</th>
+                    <th>القوائم</th>
+                    <th>آخر نشر</th>
+                    <th>إجمالي النشر</th>
+                    <th>التخصيص</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="groupsTableTbody">
+                  <tr class="empty-row">
+                    <td colspan="7" class="text-center text-muted">لا توجد مجموعات محفوظة بعد. اضغط "جلب الجروبات" لاستخراجها.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Excluded Groups Section (Part C.4) -->
+        <details id="excludedGroupsCard" class="content-card mt-4" open>
+          <summary class="card-header cursor-pointer flex justify-between items-center" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <h3 class="card-title">🚫 الجروبات المستبعدة تلقائيًا (<span id="excludedGroupsCount">0</span>)</h3>
+            <div class="header-actions">
+              <button id="btnRestoreAllExcluded" class="btn btn-sm btn-outline" type="button">🔄 استعادة الكل</button>
+            </div>
+          </summary>
+          <div class="card-body p-0">
+            <div class="table-container">
+              <table class="data-table excluded-groups-table" id="excludedGroupsTable">
+                <thead>
+                  <tr>
+                    <th>اسم المجموعة</th>
+                    <th>سبب الاستبعاد</th>
+                    <th>تاريخ الاستبعاد</th>
+                    <th>الرابط</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="excludedGroupsTbody">
+                  <tr class="empty-row">
+                    <td colspan="5" class="text-center text-muted">لا توجد مجموعات مستبعدة حالياً. (تُضاف المجموعات التي تتطلب موافقة الأدمن أو المقيدة تلقائيًا هنا).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- TAB 3: المنشورات (Posts Library) -->
+      <div id="tab-posts" class="tab-pane">
+        <div class="content-card mb-4">
+          <div class="card-body">
+            <div class="posts-library-top-bar">
+              <div class="posts-top-info">
+                <button id="btnCreatePost" class="btn btn-primary">
+                  <span class="btn-icon">➕</span>
+                  <span>إنشاء منشور جديد في المكتبة</span>
+                </button>
+                <span class="posts-count-indicator">إجمالي المنشورات المحفوظة: <strong id="postsTotalCount">0</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">قائمة المنشورات المحفوظة</h3>
+          </div>
+          <div class="card-body p-0">
+            <div id="postsCardsContainer" class="posts-cards-grid">
+              <!-- Dynamically populated posts cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Images Manager -->
+        <div class="content-card">
+          <div class="card-header flex justify-between items-center">
+            <h3 class="card-title">📷 مكتبة الصور المرفقة العامة (<span id="imagesCount">0</span>/5)</h3>
+            <div class="header-tools">
+              <label for="imageUploadInput" class="btn btn-sm btn-outline cursor-pointer">
+                <span>➕ رفع صورة جديدة</span>
+                <input type="file" id="imageUploadInput" accept="image/*" multiple class="hidden">
+              </label>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="imagesLibraryGrid" class="images-library-grid">
+              <!-- Dynamically populated images thumbnails -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: الإعدادات (Settings - Part B & G) -->
+      <div id="tab-settings" class="tab-pane">
+        <form id="settingsForm" class="settings-form-layout" onsubmit="return false;">
+          
+          <!-- 1. Timing Settings Card (Part B) -->
+          <div class="content-card settings-section-card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">⏱️ إعدادات الفاصل الزمني (Timing Controls)</h3>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingCumulativeDelayEnabled">
+                  <span><strong>تفعيل الزيادة التراكمية للوقت بعد كل بوست:</strong> عند التفعيل يزيد الانتظار تدريجياً، وعند الإغلاق يظل الانتظار ثابتاً على الوقت الأساسي فقط.</span>
+                </label>
+              </div>
+              <div class="form-grid-3 mb-4">
+                <div class="form-group">
+                  <label class="form-label" for="settingBaseDelaySec">الانتظار بين كل بوست والتاني (بالثواني):</label>
+                  <input type="number" id="settingBaseDelaySec" class="form-input" min="1" value="90">
+                  <span class="field-desc">الوقت الأساسي الثابت للانتظار بعد كل منشور (الافتراضي: 90 ثانية).</span>
+                </div>
+
+                <div class="form-group" id="groupAddMinSecWrap">
+                  <label class="form-label" for="settingAddMinSec">الزيادة العشوائية: الحد الأدنى (ثوانٍ):</label>
+                  <input type="number" id="settingAddMinSec" class="form-input" min="0" step="0.1" value="1">
+                  <span class="field-desc">أقل زيادة عشوائية تضاف عند تفعيل الزيادة التراكمية (الافتراضي: 1 ثانية).</span>
+                </div>
+
+                <div class="form-group" id="groupAddMaxSecWrap">
+                  <label class="form-label" for="settingAddMaxSec">الزيادة العشوائية: الحد الأقصى (ثوانٍ):</label>
+                  <input type="number" id="settingAddMaxSec" class="form-input" min="0" step="0.1" value="10">
+                  <span class="field-desc">أعلى زيادة عشوائية تضاف عند تفعيل الزيادة التراكمية (الافتراضي: 10 ثوانٍ).</span>
+                </div>
+              </div>
+
+              <!-- Live Delay Preview Box (Part B.4) -->
+              <div class="delay-live-preview-box p-3 bg-subtle rounded-md border">
+                <div class="preview-header flex justify-between items-center mb-2" style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong class="text-sm">🎲 عينة حية للفواصل الزمنية القادمة (أول 8 فواصل):</strong>
+                  <button id="btnRerollPreview" type="button" class="btn btn-xs btn-outline">🔄 إعادة توليد العينة (Re-roll)</button>
+                </div>
+
+                <div id="previewSampleWaitsStrip" class="preview-strip mb-2" style="font-family: monospace; font-size: 13px; color: #1e293b; background: white; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                  90s → 95.4s → 101.2s → 107.8s → 112.1s → 118.5s → 125.0s → 131.2s
+                </div>
+
+                <div class="preview-stats-row flex justify-between items-center text-xs text-muted mb-2" style="display: flex; justify-content: space-between;">
+                  <span>متوسط الزيادة لكل خطوة: <strong id="previewAvgAdd">5.5</strong> ثانية</span>
+                  <span>الوقت الإجمالي التقديري لـ <strong id="previewGroupCount">0</strong> مجموعة: <strong id="previewEstTotal" class="text-primary font-bold">--</strong></span>
+                </div>
+
+                <!-- Platform 30s note (Part B.5) -->
+                <div class="alert alert-info text-xs p-2 mt-2" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; color: #1e40af;">
+                  ℹ️ <strong>ملاحظة تقنية:</strong> في حال كان المتصفح يُقيد مؤقتات الخلفية (Alarms) بحد أدنى 30 ثانية، فإن نافذة التشغيل النشطة (Runner) تتولى العد التنازلي المباشر لضمان دقة الفواصل الزمنية الأقل من 30 ثانية.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Run Mode Card (Part G) -->
+          <div class="content-card settings-section-card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">⚙️ وضع النشر الافتراضي (Run Mode)</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group mb-0">
+                <label class="form-label" for="settingMode">اختيار طريقة النشر:</label>
+                <select id="settingMode" class="form-select">
+                  <option value="auto">تلقائي كامل (Auto) - يفتح المجموعة ويكتب وينقر زر النشر تلقائياً</option>
+                  <option value="semi">شبه تلقائي (Semi) - يجهز النص والصور ويترك لك النقر على نشر</option>
+                  <option value="dry">تجريبي (Dry Run) - محاكاة بدون نشر فعلي للتأكد من المجموعات</option>
+                </select>
+                <span class="field-desc">تحدد ما إذا كان البرنامج سينقر على زر النشر بنفسه أم سيطلب منك الضغط عليه.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Content & Media Settings Card (Part G) -->
+          <div class="content-card settings-section-card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">📝 إعدادات المحتوى والوسائط (Content Settings)</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-grid-2 mb-3">
+                <div class="form-group">
+                  <label class="form-label" for="settingImageMode">طريقة إرفاق الصور:</label>
+                  <select id="settingImageMode" class="form-select">
+                    <option value="single">صورة واحدة فقط</option>
+                    <option value="all">جميع الصور المرفقة</option>
+                    <option value="skip">تخطي الصور والنشر نصيًا فقط</option>
+                  </select>
+                  <span class="field-desc">كيفية التعامل مع الصور المحفوظة في المنشور.</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="settingTemplateRotation">تدوير قوالب المنشورات:</label>
+                  <select id="settingTemplateRotation" class="form-select">
+                    <option value="none">بدون تدوير (استخدام أول منشور)</option>
+                    <option value="random">اختيار عشوائي من المنشورات المحفوظة</option>
+                    <option value="round_robin">بالتتابع الدوري (Round Robin)</option>
+                  </select>
+                  <span class="field-desc">تغيير نص المنشور بين المجموعات عند تحديد عدة منشورات.</span>
+                </div>
+              </div>
+
+              <!-- Toggles list -->
+              <div class="settings-toggles-grid">
+                <label class="checkbox-label mb-2">
+                  <input type="checkbox" id="settingStripMarkdown" checked>
+                  <span><strong>إزالة وسوم Markdown (عريض ومائل):</strong> تنظيف علامات (**) من النص مع الحفاظ التام على الروابط والأسطر والرموز التعبيرية.</span>
+                </label>
+
+                <label class="checkbox-label mb-2">
+                  <input type="checkbox" id="settingAllowTextOnlyFallback" checked>
+                  <span><strong>النشر النصي البديل:</strong> متابعة النشر بالنص فقط إذا تعذر رفع الصورة بدلاً من فشل المنشور بالكامل.</span>
+                </label>
+
+                <label class="checkbox-label mb-2">
+                  <input type="checkbox" id="settingSpintaxEnabled" checked>
+                  <span><strong>تفعيل تنويع الكلمات (Spintax):</strong> تبديل الكلمات عشوائياً بصيغة {أهلاً|مرحبًا|السلام عليكم}.</span>
+                </label>
+
+                <label class="checkbox-label mb-2">
+                  <input type="checkbox" id="settingShuffleOrder">
+                  <span><strong>ترتيب عشوائي للجروبات (Shuffle):</strong> خلط ترتيب المجموعات المحددة عشوائيًا عند بدء النشر.</span>
+                </label>
+
+                <label class="checkbox-label mb-2">
+                  <input type="checkbox" id="settingVerifyPosts">
+                  <span><strong>التحقق من ظهور المنشور في الخلاصة (يُبقي الجروب مفتوحاً):</strong> فحص المنشورات حتى 25 ثانية بعد الضغط على نشر للتأكد من ظهوره.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-actions-footer">
+            <button id="btnSaveSettings" class="btn btn-primary btn-lg">
+              <span>💾 حفظ الإعدادات</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 5: السجل والتقارير (Logs) -->
+      <div id="tab-logs" class="tab-pane">
+        <div class="content-card mb-4">
+          <div class="card-body">
+            <div class="logs-toolbar-wrap">
+              <div class="logs-subtab-switch">
+                <button id="btnSubtabEventLogs" class="btn btn-sm btn-primary">سجل الأحداث الفورية (Logs)</button>
+                <button id="btnSubtabRunHistory" class="btn btn-sm btn-outline">سجل الجلسات السابقة (Run History)</button>
+              </div>
+
+              <div id="eventLogsControls" class="logs-filter-controls">
+                <div class="form-select-wrap">
+                  <select id="logTypeFilter" class="form-select form-select-sm">
+                    <option value="all">كل الأنواع</option>
+                    <option value="info">معلومات (Info)</option>
+                    <option value="success">نجاح (Success)</option>
+                    <option value="warn">تحذيرات (Warn)</option>
+                    <option value="error">أخطاء (Error)</option>
+                  </select>
+                </div>
+
+                <div class="search-input-wrap">
+                  <input type="text" id="logSearchInput" placeholder="بحث في السجل..." class="form-input form-input-sm">
+                </div>
+
+                <div class="logs-actions-group">
+                  <button id="btnCopyLast50Logs" class="btn btn-sm btn-outline" title="نسخ آخر 50 سطر للحافظة">📋 نسخ 50</button>
+                  <button id="btnExportLogsCSV" class="btn btn-sm btn-outline" title="تصدير السجل بتنسيق CSV">📤 CSV</button>
+                  <button id="btnExportLogsJSON" class="btn btn-sm btn-outline" title="تصدير السجل بتنسيق JSON">📤 JSON</button>
+                  <button id="btnClearLogs" class="btn btn-sm btn-danger-outline" title="مسح السجل بالكامل">🗑️ مسح</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Logs View Pane -->
+        <div id="logsPaneEventLogs" class="content-card">
+          <div class="card-header">
+            <h3 class="card-title">سجل الأحداث الفورية (<span id="logsTotalLinesCount">0</span> سطر)</h3>
+          </div>
+          <div class="card-body p-0">
+            <div id="eventLogsFeedContainer" class="event-logs-feed">
+              <div class="empty-state-box">
+                <span class="empty-icon">📜</span>
+                <p class="empty-title">لا توجد سجلات مسجلة بعد</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run History View Pane -->
+        <div id="logsPaneRunHistory" class="content-card hidden">
+          <div class="card-header">
+            <h3 class="card-title">سجل طوابير النشر السابقة (Run History)</h3>
+            <span id="runHistoryCountBadge" class="badge badge-subtle">0 جلسة</span>
+          </div>
+          <div class="card-body p-0">
+            <div id="runHistoryListContainer" class="run-history-list">
+              <div class="empty-state-box">
+                <span class="empty-icon">📊</span>
+                <p class="empty-title">لا توجد جلسات نشر سابقة مسجلة</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODALS -->
+  <!-- ======================================================== -->
+
+  <!-- Modal 1: تأكيد بدء النشر (Part B.6: عدد الجروبات، الوقت المتوقع، الوضع) -->
+  <div id="manualRunModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🚀 تأكيد بدء طابور النشر</h3>
+        <button class="btn-modal-close" data-close-modal="manualRunModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preflight-summary-box mb-3 p-3 bg-subtle rounded-md border">
+          <div class="preflight-stats-grid mb-3">
+            <div class="preflight-stat-item">
+              <span class="preflight-stat-label">عدد المجموعات المحددة:</span>
+              <strong id="preflightTargetCount" class="preflight-stat-val text-primary font-bold">0</strong>
+            </div>
+            <div class="preflight-stat-item">
+              <span class="preflight-stat-label">الوقت الإجمالي المتوقع:</span>
+              <strong id="preflightEstTime" class="preflight-stat-val text-success font-bold">-- دقيقة</strong>
+            </div>
+          </div>
+
+          <div class="form-group mb-0">
+            <label class="form-label" for="manualRunModeSelect">وضع النشر (Mode):</label>
+            <select id="manualRunModeSelect" class="form-select">
+              <option value="auto">تلقائي كامل (Auto) - نشر مباشر وتلقائي</option>
+              <option value="semi">شبه تلقائي (Semi) - تعبئة النص والصور وتنتظر ضغطك على نشر</option>
+              <option value="dry">تجريبي (Dry Run) - محاكاة بدون نشر فعلي</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer flex justify-between">
+        <button id="btnConfirmStartManualRun" class="btn btn-primary btn-lg">
+          <span class="btn-icon">🚀</span>
+          <span>بدء النشر الآن</span>
+        </button>
+        <button class="btn btn-outline" data-close-modal="manualRunModal">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: إنشاء/تعديل منشور (Post Create/Edit Modal) -->
+  <div id="postModal" class="modal-overlay hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="postModalTitle" class="modal-title">إنشاء منشور جديد</h3>
+        <button class="btn-modal-close" data-close-modal="postModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="postModalId">
+        <div class="form-group mb-3">
+          <label class="form-label" for="postModalTitleInput">عنوان المنشور (داخلي للتمييز):</label>
+          <input type="text" id="postModalTitleInput" class="form-input" placeholder="مثال: إعلان المنتجات الجديدة، مسودة، عرض الصيف...">
+        </div>
+
+        <div class="form-group mb-3">
+          <div class="flex justify-between items-center mb-1">
+            <label class="form-label mb-0" for="postModalTextInput">نص المنشور:</label>
+            <button id="btnPreviewSpintaxInsideModal" class="btn btn-xs btn-outline">معاينة Spintax</button>
+          </div>
+          <textarea id="postModalTextInput" class="form-textarea post-editor-textarea" placeholder="اكتب نص المنشور هنا، يدعم الرموز التعبيرية والروابط والأسطر والسبنتاكس..."></textarea>
+          <div class="editor-footer-info">
+            <span class="char-count-text">الحروف: <strong id="postModalCharCount">0</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSavePostModal" class="btn btn-primary">حفظ المنشور</button>
+        <button class="btn btn-outline" data-close-modal="postModal">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: معاينة Spintax (Spintax Preview Modal) -->
+  <div id="spintaxModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🔍 نماذج عشوائية من Spintax</h3>
+        <button class="btn-modal-close" data-close-modal="spintaxModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="spintaxModalVariants" class="spintax-variants-feed">
+          <!-- Dynamically populated sample variants -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="spintaxModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FB Group Poster</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Block Detection Alert Banner -->
+    <div id="blockAlertBanner" class="block-alert-banner hidden">
+      <span class="block-alert-icon">🛑</span>
+      <div class="block-alert-content">
+        <strong>تنبيه أمان عالي:</strong>
+        <p id="blockAlertMsg">فيسبوك أظهر رسالة تقييد أو حظر. تم إيقاف النشر تلقائيًا لحماية حسابك.</p>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="logo-wrap">
+        <img src="icons/icon48.png" alt="FB Group Poster" class="app-icon">
+        <div class="titles-wrap">
+          <h1 class="app-title">FB Group Poster</h1>
+          <span class="app-subtitle">المرحلة 5.1 (Reliability Fix)</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenRunnerTab" class="btn btn-sm btn-secondary" style="display: none;" title="إظهار لوحة تشغيل النشر (Anchor Window)">
+          <span>🖥️ نافذة التشغيل</span>
+        </button>
+        <button id="fetchGroupsBtn" class="btn btn-sm btn-outline" title="جلب أو تحديث المجموعات المنضم إليها من فيسبوك">
+          <span class="btn-icon">📥</span>
+          <span id="fetchBtnText">جلب الجروبات</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Run Status & Live Progress Card -->
+    <section class="card progress-card">
+      <div class="card-header-row">
+        <div class="status-badge-wrap">
+          <span class="section-heading">حالة النشر:</span>
+          <span id="queueStatusBadge" class="badge badge-idle">جاهز (خامل)</span>
+          <span id="currentPostingStage" class="badge badge-stage hidden">يقرأ الصفحة</span>
+        </div>
+        <span id="countdownTimer" class="countdown-badge hidden">الجروب التالي بعد: 00:00</span>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-bar-wrap">
+        <div class="progress-info-line">
+          <span id="currentPostingGroup" class="current-group-label">لا توجد عملية نشر جارية</span>
+          <span id="progressPercentText" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBarFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Verification Mini stats row -->
+      <div class="queue-stats-row">
+        <span class="stat-pill stat-verified" title="تم النشر في المجموعة">تم النشر: <strong id="statVerified">0</strong></span>
+        <span class="stat-pill stat-failed" title="لم يتم النشر / كانسل">كانسل: <strong id="statFailed">0</strong></span>
+        <span class="stat-pill stat-remaining" title="المجموعات المتبقية في الطابور">متبقي: <strong id="statRemaining">0</strong></span>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="queue-actions-row">
+        <button id="startQueueBtn" class="btn btn-primary btn-action-main">
+          <span class="btn-icon">🚀</span>
+          <span id="startQueueBtnText">ابدأ النشر على المختار (0)</span>
+        </button>
+
+        <button id="pauseQueueBtn" class="btn btn-warning hidden" title="إيقاف مؤقت">
+          <span class="btn-icon">⏸</span>
+          <span>إيقاف مؤقت</span>
+        </button>
+
+        <button id="resumeQueueBtn" class="btn btn-success hidden" title="استكمال النشر">
+          <span class="btn-icon">▶</span>
+          <span>استكمال</span>
+        </button>
+
+        <button id="stopQueueBtn" class="btn btn-danger hidden" title="إلغاء الطابور نهائيًا">
+          <span class="btn-icon">⏹</span>
+          <span>إيقاف</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Draft & Post Content Card -->
+    <section class="card draft-card">
+      <div class="card-header-row">
+        <div class="draft-header-title">
+          <span class="section-heading">محتوى المنشور (Auto-Saved):</span>
+        </div>
+        <div class="draft-counters">
+          <span id="draftCharCount">0 حرف</span>
+        </div>
+      </div>
+
+      <!-- Spintax hint & preview trigger -->
+      <div class="spintax-row">
+        <span class="spintax-hint" title="صيغة التبديل: {خيار 1|خيار 2}">
+          💡 سبنتاكس: <code>{مرحبًا|أهلاً}</code>
+        </span>
+        <button id="previewSpintaxBtn" class="btn-text-link">معاينة Spintax 🔍</button>
+      </div>
+
+      <!-- Spintax variants box (Toggleable) -->
+      <div id="spintaxPreviewBox" class="spintax-preview-box hidden">
+        <div class="spintax-preview-header">
+          <strong>نماذج عشوائية (3 عينات):</strong>
+          <button id="closeSpintaxPreviewBtn" class="btn-close-sm">✕</button>
+        </div>
+        <div id="spintaxVariantsList" class="spintax-variants-list"></div>
+      </div>
+
+      <!-- Textarea -->
+      <div class="textarea-wrap">
+        <textarea id="postDraftText" class="post-textarea" placeholder="اكتب نص المنشور هنا (يدعم الأسطر المتعددة، Spintax {أ|ب}، الرموز التعبيرية والروابط)..."></textarea>
+      </div>
+
+      <!-- Images quick attachment -->
+      <div class="images-quick-row">
+        <label for="imageFileInput" class="btn btn-xs btn-outline">
+          <span>📷 إضافة صور (بحد أقصى 5)</span>
+          <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden">
+        </label>
+        <span id="attachedImagesCount" class="text-xs text-muted">0 صور مرفقة</span>
+        <div id="imageThumbnailsList" class="image-thumbs-strip"></div>
+      </div>
+
+      <!-- Single group test button -->
+      <div class="single-test-wrap">
+        <button id="testPostBtn" class="btn btn-sm btn-outline btn-block">
+          <span class="btn-icon">🧪</span>
+          <span>تجربة على أول جروب محدد (شبه تلقائي - تعبئة وصور)</span>
+        </button>
+      </div>
+
+      <!-- Single post status feedback -->
+      <div id="postStatusBox" class="post-status-box hidden">
+        <span id="postStatusDot" class="status-dot"></span>
+        <span id="postStatusText" class="post-status-text"></span>
+      </div>
+    </section>
+
+    <!-- PART D: GROUP SELECTION & FILTER SECTION -->
+    <section class="card filter-card">
+      <div class="card-header-row">
+        <span class="section-heading">🎯 فلترة واختيار الجروبات الذكي:</span>
+        <span id="filterMatchCount" class="badge badge-info">تطابق: 0 جروب</span>
+      </div>
+
+      <!-- Keyword filter -->
+      <div class="filter-row">
+        <div class="filter-field-group flex-2">
+          <label class="filter-label">كلمات البحث (مفصولة بفاصلة أو سطر جديد):</label>
+          <input type="text" id="filterKeywordsInput" class="input-sm" placeholder="مثال: عقارات، القاهرة، تجارة...">
+        </div>
+        <div class="filter-field-group flex-1">
+          <label class="filter-label">نوع التطابق:</label>
+          <select id="filterMatchMode" class="input-sm">
+            <option value="any">أي كلمة (Any)</option>
+            <option value="all">كل الكلمات (All)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Exclude keywords -->
+      <div class="filter-row">
+        <div class="filter-field-group flex-1">
+          <label class="filter-label">استبعاد الجروبات التي تحتوي على (Exclude):</label>
+          <input type="text" id="filterExcludeInput" class="input-sm" placeholder="مثال: إيجار، محظور، شكاوى...">
+        </div>
+      </div>
+
+      <!-- Count filter -->
+      <div class="filter-row">
+        <div class="filter-field-group flex-1">
+          <label class="filter-label">العدد الأقصى للاختيار (N):</label>
+          <input type="number" id="filterCountInput" min="0" class="input-sm" placeholder="اتركه فارغاً لكل المطابق">
+        </div>
+        <div class="filter-field-group flex-2">
+          <label class="filter-label">طريقة انتقاء العدد:</label>
+          <select id="filterCountMode" class="input-sm">
+            <option value="first_n">أول N (حسب ترتيب القائمة)</option>
+            <option value="random_n">عشوائي N</option>
+            <option value="least_recent">الأقدم نشراً أولاً (الأقل نشراً)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Action buttons -->
+      <div class="filter-actions-row">
+        <button id="btnSelectMatchedAdd" class="btn btn-sm btn-primary">
+          <span>➕ اختيار المطابق (إضافة)</span>
+        </button>
+        <button id="btnSelectMatchedReplace" class="btn btn-sm btn-secondary">
+          <span>🎯 تحديد المطابق فقط (استبدال)</span>
+        </button>
+        <button id="btnDeselectMatched" class="btn btn-sm btn-outline">
+          <span>✖️ إلغاء اختيار المطابق</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Groups List Card -->
+    <section class="card groups-card">
+      <div class="card-header-row">
+        <div class="groups-title-wrap">
+          <span class="section-heading">المجموعات المحفوظة:</span>
+          <span class="text-xs text-muted">
+            (المختار: <strong id="popupSelectedGroupsCount">0</strong> من <strong id="popupTotalGroupsCount">0</strong>)
+          </span>
+        </div>
+        <div class="groups-quick-tools">
+          <button id="selectAllGroupsBtn" class="btn-text-xs">الكل</button>
+          <button id="deselectAllGroupsBtn" class="btn-text-xs">إلغاء</button>
+          <button id="invertSelectionBtn" class="btn-text-xs">عكس</button>
+        </div>
+      </div>
+
+      <!-- Quick Search input -->
+      <div id="repairNamesRow" class="repair-names-row" style="display: none; margin-bottom: 8px; padding: 6px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 12px; justify-content: space-between; align-items: center;">
+        <span>⚠️ أسماء تحتاج إصلاح: <strong id="repairNamesCount">0</strong></span>
+        <button id="btnRepairNames" class="btn btn-xs btn-outline" style="font-size: 11px; padding: 3px 8px; background: white;">إصلاح الأسماء المشوهة 🛠️</button>
+      </div>
+
+      <div class="search-input-wrap">
+        <input type="text" id="searchGroupsInput" class="input-search" placeholder="🔍 تصفية القائمة الظاهرة بالاسم أو الرابط...">
+      </div>
+
+      <!-- Scrollable list of groups -->
+      <div id="groupsListContainer" class="groups-list-wrap">
+        <div id="groupsList" class="groups-list"></div>
+      </div>
+    </section>
+
+    <!-- Current Run Results Live List -->
+    <section id="resultsSection" class="card results-card hidden">
+      <div class="card-header-row">
+        <span class="section-heading">📋 نتائج الطابور المباشرة:</span>
+        <button id="clearResultsBtn" class="btn-text-xs">إخفاء</button>
+      </div>
+      <div id="resultsList" class="results-list"></div>
+    </section>
+
+    <!-- Settings Collapsible Details (Part B & G) -->
+    <details class="card settings-details">
+      <summary class="settings-summary">
+        <span class="section-heading">⚙️ إعدادات الفواصل والنشر السريعة</span>
+        <span class="summary-toggle-icon">▼</span>
+      </summary>
+
+      <div class="settings-content">
+        <!-- Timing settings -->
+        <div class="setting-group-box">
+          <strong>⏱️ إعدادات الفاصل الزمني:</strong>
+          <label class="checkbox-label" style="margin: 6px 0;">
+            <input type="checkbox" id="settingCumulativeDelay">
+            <span>تفعيل الزيادة التراكمية للوقت بعد كل بوست (عند الإغلاق يظل الانتظار ثابتاً)</span>
+          </label>
+          <div class="setting-grid-2">
+            <div>
+              <label class="setting-label-xs">الانتظار الأساسي (ثوانٍ):</label>
+              <input type="number" id="settingBaseDelay" min="1" value="90" class="input-sm">
+            </div>
+            <div id="popupAddMinWrap">
+              <label class="setting-label-xs">الزيادة من (ثوانٍ):</label>
+              <input type="number" id="settingAddMin" min="0" step="0.1" value="1" class="input-sm">
+            </div>
+            <div id="popupAddMaxWrap">
+              <label class="setting-label-xs">الزيادة إلى (ثوانٍ):</label>
+              <input type="number" id="settingAddMax" min="0" step="0.1" value="10" class="input-sm">
+            </div>
+          </div>
+        </div>
+
+        <!-- Live delay preview -->
+        <div class="setting-group-box" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <strong class="text-xs">🎲 عينة الفواصل (أول 8):</strong>
+            <button id="btnRerollPopupPreview" type="button" class="btn-text-xs">🔄 إعادة توليد</button>
+          </div>
+          <div id="popupPreviewStrip" style="font-family: monospace; font-size: 11px; color: #1e293b; background: white; padding: 4px 6px; border-radius: 4px; border: 1px solid #cbd5e1; margin-bottom: 4px;">
+            90s → 95.4s → ...
+          </div>
+          <div style="font-size: 11px; color: #64748b;">
+            الوقت المتوقع للمختار (<span id="popupPreviewSelectedCount">0</span> جروب): <strong id="popupPreviewEstTotal" class="text-primary font-bold">--</strong>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="setting-toggles-list">
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingStripMarkdown" checked>
+            <span>إزالة وسوم Markdown (عريض ومائل) مع حفظ الروابط</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingShuffleOrder">
+            <span>ترتيب عشوائي للجروبات عند بدء الطابور (Shuffle)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingVerifyPosts">
+            <span>فحص ظهور المنشور بعد النشر (يُبقي الجروب مفتوحاً حتى 25 ثانية إضافية)</span>
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin-top: 8px;">
+          <button id="saveSettingsBtn" class="btn btn-sm btn-primary" style="flex: 1;">حفظ الإعدادات</button>
+          <button id="btnOpenDashboardFromPopup" class="btn btn-sm btn-outline" style="flex: 1;">🖥️ لوحة التحكم الكاملة</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Logs Collapsible -->
+    <details class="card logs-details">
+      <summary class="logs-summary">
+        <span class="section-heading">📜 السجل وسجلات التشخيص (Logs)</span>
+        <span class="summary-toggle-icon">▼</span>
+      </summary>
+      <div class="logs-content">
+        <div class="logs-tools-row">
+          <button id="copyLogsBtn" class="btn btn-xs btn-outline">📋 نسخ السجل (آخر 50 سجل)</button>
+          <button id="clearLogsBtn" class="btn btn-xs btn-outline">🗑️ مسح السجل</button>
+        </div>
+        <div id="logsContainer" class="logs-container"></div>
+      </div>
+    </details>
+
+    <div class="support-footer-link">
+      <span>💬 الدعم الفني (واتساب):</span>
+      <a href="https://wa.me/201110955701" target="_blank" rel="noopener noreferrer" dir="ltr">01110955701</a>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

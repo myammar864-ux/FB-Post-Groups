@@ -1,0 +1,9 @@
+{
+  "name": "fb-group-poster",
+  "version": "1.0.0",
+  "description": "Facebook Group Poster Chrome Extension - Phase 5",
+  "type": "module",
+  "scripts": {
+    "test": "node test-schema-delays.js && node test-full-verification.js"
+  }
+}

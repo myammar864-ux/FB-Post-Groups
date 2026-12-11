@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة تشغيل النشر المستمر - FB Group Poster</title>
+  <link rel="stylesheet" href="runner.css">
+</head>
+<body>
+  <div class="runner-container">
+    <header class="runner-header">
+      <div class="header-left">
+        <span class="pulse-indicator"></span>
+        <h1>لوحة تشغيل النشر (Anchor Tab)</h1>
+      </div>
+      <div class="header-badge">
+        <span class="badge badge-warning">تبويب التثبيت: يرجى عدم إغلاق هذا التبويب أثناء النشر</span>
+      </div>
+    </header>
+
+    <main class="runner-main">
+      <!-- Live Status Card -->
+      <section class="card status-card">
+        <div class="status-top">
+          <div class="group-info">
+            <span class="info-label">المجموعة الحالية:</span>
+            <h2 id="currentGroupName" class="current-group-title">جاري التحميل...</h2>
+            <div id="groupCounter" class="group-counter">0 / 0</div>
+          </div>
+          <div class="actions">
+            <button id="btnStop" class="btn btn-danger">⏹️ إيقاف النشر</button>
+            <button id="btnPauseResume" class="btn btn-secondary">⏸️ إيقاف مؤقت</button>
+          </div>
+        </div>
+
+        <div class="stage-container">
+          <div class="stage-label">
+            <span>المرحلة الحالية:</span>
+            <strong id="currentStageText">جاري التجهيز...</strong>
+          </div>
+          <div id="countdownBox" class="countdown-box" style="display: none;">
+            <span>الفاصل الزمني المتبقي للمجموعة التالية:</span>
+            <strong id="countdownText" class="countdown-val">00:00</strong>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+          <div id="progressBar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <!-- Mini Stats Row -->
+        <div class="mini-stats-grid">
+          <div class="stat-pill stat-verified">
+            <span class="stat-label">تم النشر ✓</span>
+            <strong id="statVerified">0</strong>
+          </div>
+          <div class="stat-pill stat-failed">
+            <span class="stat-label">كانسل ❌</span>
+            <strong id="statFailed">0</strong>
+          </div>
+          <div class="stat-pill stat-remaining">
+            <span class="stat-label">متبقي 📋</span>
+            <strong id="statRemaining">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs Card -->
+      <section class="card logs-card">
+        <div class="logs-header">
+          <h3>سجل الأحداث المباشر (آخر 10 أحداث)</h3>
+          <button id="btnCopyLogs" class="btn btn-sm btn-outline">📋 نسخ السجل الكامل مع التشخيص</button>
+        </div>
+        <div id="logList" class="log-list">
+          <!-- Dynamic log entries -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="runner-footer">
+      <small>FB Group Poster (Phase 5.1) — يعمل محلياً في متصفحك. المتصفح يحافظ على ثبات نافذة النشر تلقائياً.</small>
+    </footer>
+  </div>
+
+  <script src="runner.js"></script>
+</body>
+</html>
