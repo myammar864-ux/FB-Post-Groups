@@ -1,115 +1,193 @@
-# إضافة FB Group Poster - التبسيط الشامل (PHASE 6)
+<div align="center">
 
-إضافة لمتصفحي **Google Chrome** و **Microsoft Edge** (وكافة المتصفحات المبنية على Chromium) تعمل محلياً بالكامل (Manifest V3) لنشر المنشورات على مجموعات فيسبوك التي انضممت إليها، بتصميم فائق البساطة، واعتمادية تامة، وتحكم مباشر بدون أي تعقيدات أو خوارزميات خفية.
+# 📣 FB Group Poster
 
----
+### Post to many Facebook groups, simply and safely ⚡
 
-## 🎯 ما الجديد في المرحلة 6 (Simplification Pass)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Chrome](https://img.shields.io/badge/Chrome-Supported-success?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Edge](https://img.shields.io/badge/Edge-Supported-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)
+![Local Only](https://img.shields.io/badge/Runs-100%25%20Local-orange?style=for-the-badge)
+![Free](https://img.shields.io/badge/Price-Free-brightgreen?style=for-the-badge)
 
-بناءً على طلب المستخدم، تم تبسيط الإضافة بالكامل وحذف كافة التعقيدات والجدولة والفواصل الزمنية العشوائية المربكة، مع الحفاظ على الاستقرار الكامل، واستبعاد جروبات موافقة المشرفين تلقائيًا.
-
-### 1) ما تم حذفه بالكامل (Removed)
-- **إلغاء الجدولة بالكامل (The whole Scheduler)**: حذف تبويب "الجدولة"، المهام (`jobs`)، طابور المهام (`jobQueue`)، منبهات الجدولة (`fbgp-job-*`)، سياسات التأخير، وصلاحية الإشعارات (`notifications`).
-- **إلغاء الحدود والاستراحات (Limits & Breaks)**: حذف الحد اليومي (`dailyLimit`)، حد الساعة (`maxPerHour`)، حد الجلسة (`maxPerRun`)، تبريد المجموعات (`perGroupCooldownDays`)، وإعدادات الاستراحات (`breaks`).
-- **إلغاء محاكاة السلوك البشري المربكة (Human Imitation Waits)**: حذف القراءة الوهمية (`pageReadWait`)، التمرير العشوائي (`scrolling`)، الوقفات العشوائية قبل/بعد فتح المحرر والضغط على النشر، وعامل السرعة (`speedFactor`).
-- **إلغاء أوضاع التأخير المعقدة والبروفايلات**: حذف أوضاع `growing / fixed / random_range / custom_list`، وحذف البروفايلات الجاهزة والمخصصة.
-- **إلغاء التوقف بعد إخفاقات متتالية**: إخفاق نشر مجموعة ما لا يوقف الطابور أبدًا؛ حيث يتم تسجيل الحالة وتخطيها للمجموعة التالية مباشرة، ولا يتوقف الطابور مؤقتًا إلا في حالة واحدة فقط: اشتباه حظر الحساب من فيسبوك (`BLOCK_SUSPECTED`).
+</div>
 
 ---
 
-### 2) نظام التوقيت الجديد (The ONLY Timing Controls)
-تم تقليص إعدادات الوقت إلى تحكمين اثنين فقط:
-1. **الانتظار الأولي (ثوانٍ) `baseDelaySec`**: (الافتراضي 90 ثانية) - الفاصل الزمني بعد نشر أول مجموعة.
-2. **الزيادة العشوائية (ثوانٍ) `addMinSec` و `addMaxSec`**: (الافتراضي من 1 إلى 10 ثوانٍ) - مقدار الزيادة التراكمية في كل خطوة تالية.
+## ✨ What is it?
 
-#### معادلة التوقيت التراكمية (Cumulative Delay Formula):
-$$\text{wait}_1 = \text{baseDelaySec}$$
-$$\text{wait}_{k+1} = \text{wait}_k + \text{random}(\text{addMinSec}, \text{addMaxSec})$$
+**FB Group Poster** is a free browser extension for **Google Chrome**, **Microsoft Edge**, and other Chromium browsers.
+It publishes your posts to the Facebook groups you've already joined, with a simple interface and full control. 🎯
 
-- **معاينة حية فورية (Live Preview)**: عرض عينة لأول 8 فواصل محسوبة مع زر إعادة التوليد 🔄 + حساب الوقت الإجمالي التقديري للمجموعات المحددة.
-- **تأكيد البدء المبسط**: نافذة التأكيد عند الضغط على "ابدأ النشر" تعرض **فقط**:
-  1. عدد المجموعات المختارة.
-  2. الوقت الإجمالي التقديري.
-  3. وضع النشر (تلقائي / شبه تلقائي).
-- **دعم الفواصل القصيرة (< 30 ثانية)**: منبهات كروم قد تقرب إلى 30 ثانية؛ لذلك تتولى نافذة التشغيل النشطة (`runner.html`) إيقاظ الطابور بدقة ميلي ثانية عبر مؤقت الصفحة الداخلي (`TIMER_WAKEUP`).
+> 🔒 Everything runs **locally in your browser**. No servers, no accounts, no data leaves your device.
 
 ---
 
-### 3) الاستبعاد التلقائي لمجموعات موافقة الأدمن (Auto-Remove Admin Approval)
-عند النشر في أي مجموعة، إذا اتضح أن المجموعة تتطلب موافقة الأدمن (`pending_approval`) أو النشر مقيد للمشرفين (`POSTING_RESTRICTED`) أو المستخدم ليس عضوًا (`NOT_A_MEMBER`):
-1. **يتم حذف المجموعة تلقائيًا فورًا** من قائمة المجموعات النشطة ومن أي قوائم مخصصة تنتمي إليها.
-2. **تُضاف المجموعة إلى قسم المجموعات المستبعدة** (`excludedGroups`) مع توضيح السبب بالعربية:
-   - "بتحتاج موافقة الأدمن"
-   - "النشر للأدمن فقط"
-   - "مش عضو"
-3. **تخطي مستمر أثناء الجلب**: عند الضغط على "جلب الجروبات"، يتم تخطي أي مجموعة موجودة في قائمة المستبعدة تلقائيًا لعدم إعادتها لقائمتك.
-4. **قسم قابل للطي في تبويب المجموعات**: يعرض "الجروبات المستبعدة (N)" مع زر "استعادة" فردي لكل مجموعة وزر "استعادة الكل".
+## 🚀 Features
+
+| | Feature | Description |
+|---|---|---|
+| 📝 | **Multi-group posting** | Post to all or selected groups in one run |
+| 🖼️ | **Image support** | Send all images, only the first, or a random one |
+| 🔤 | **Text-only fallback** | If an image upload fails, the post is sent as text |
+| 🎲 | **Spintax** | Vary your text automatically, e.g. `{Hello\|Hi\|Hey}` |
+| 🔁 | **Template rotation** | Fixed, round-robin, or random templates |
+| 🔀 | **Shuffle order** | Randomize the order of groups |
+| ✅ | **Post verification** | Confirms that the post actually appeared |
+| 🧹 | **Markdown stripping** | Cleans markdown symbols before posting |
+| 🤖 | **Auto / Semi-auto modes** | Fully automatic or confirm each post yourself |
+| 🚫 | **Auto-exclude groups** | Skips groups that need admin approval |
 
 ---
 
-### 4) الفواصل الداخلية الثابتة (Internal Constants)
-تم تثبيت كافة الفواصل التقنية الداخلية داخل `lib/constants.js` كقيم هندسية ثابتة بدون أي بطء اصطناعي:
-- فحص ظهور العناصر: 500ms
-- مهلة جاهزية الصفحة: 25 ثانية
-- ظهور نافذة المحرر: 10 ثوانٍ
-- الانتظار بعد فتح المحرر: 1.5 ثانية
-- تجهيز معاينة الروابط (Link Preview): 5 ثوانٍ
-- رفع الصور: مهلة 25 ثانية
-- تفعيل زر النشر: مهلة 15 ثانية
-- إغلاق نافذة النشر: مهلة 40 ثانية
-- نافذة التحقق من ظهور المنشور: 25 ثانية
-- المهلة القصوى للمجموعة الواحدة: 150 ثانية
+## ⏱️ Smart Timing (just 3 controls)
+
+No complicated schedules. You control only:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| ⏳ `baseDelaySec` | `90` | Wait after the first group |
+| ➕ `addMinSec` | `1` | Minimum extra seconds per step |
+| ➕ `addMaxSec` | `10` | Maximum extra seconds per step |
+
+**📐 Formula**
+
+```text
+wait₁   = baseDelaySec
+wait₍ₖ₊₁₎ = waitₖ + random(addMinSec, addMaxSec)
+```
+
+👀 **Live preview:** see the first 8 delays, regenerate them with 🔄, and view the total estimated time before you start.
 
 ---
 
-### 5) مفاتيح الإعدادات الـ 11 المتبقية (Settings Keys)
-الإعدادات المخزنة في `chrome.storage.local.settings` تقتصر فقط على 11 مفتاحًا:
-1. `baseDelaySec` (رقم: الافتراضي 90)
-2. `addMinSec` (رقم: الافتراضي 1)
-3. `addMaxSec` (رقم: الافتراضي 10)
-4. `mode` (نص: `"auto"` أو `"semi"`)
-5. `stripMarkdown` (منطقي: الافتراضي `true`)
-6. `imageMode` (نص: `"all"` أو `"first"` أو `"random"`)
-7. `allowTextOnlyFallback` (منطقي: الافتراضي `true`)
-8. `spintaxEnabled` (منطقي: الافتراضي `true`)
-9. `templateRotation` (نص: `"fixed"` أو `"round_robin"` أو `"random"`)
-10. `shuffleOrder` (منطقي: الافتراضي `false`)
-11. `verifyPosts` (منطقي: الافتراضي `true`)
+## 🛡️ Auto-Exclude Smart Groups
+
+If a group can't be posted to, it's **removed automatically** and moved to the *Excluded Groups* section:
+
+| Reason | Meaning |
+|---|---|
+| ⏸️ `pending_approval` | Posts need admin approval |
+| 🔐 `POSTING_RESTRICTED` | Only admins can post |
+| 🚷 `NOT_A_MEMBER` | You're not a member |
+
+♻️ You can **restore** any group, or all of them, at any time.
+🛑 The queue pauses only if Facebook suspects an account block (`BLOCK_SUSPECTED`).
 
 ---
 
-## 🚀 طريقة التثبيت والتحديث على المتصفح
+## 📦 Installation
 
-1. افتح متصفح Google Chrome أو Microsoft Edge.
-2. توجه إلى صفحة الإضافات:
-   - في Chrome: `chrome://extensions/`
-   - في Edge: `edge://extensions/`
-3. فعّل **وضع المطور (Developer mode)**.
-4. اضغط على زر **إعادة التحميل (Reload 🔄)** بجانب إضافة **FB Group Poster**.
+### ⬇️ Step 1: Download
+Choose one:
+- 🟢 **Recommended:** go to **[Releases](../../releases)** and download the latest ZIP
+- 📥 Or click **Code ▸ Download ZIP**
+- 💻 Or clone:
+  ```bash
+  git clone https://github.com/myammar864-ux/FB-Post-Groups.git
+  ```
+
+### 🧩 Step 2: Load into your browser
+
+1. 📂 Unzip the file
+2. 🌐 Open the extensions page:
+   - Chrome: `chrome://extensions/`
+   - Edge: `edge://extensions/`
+3. 🛠️ Enable **Developer mode**
+4. 📁 Click **Load unpacked**
+5. ✅ Select the folder that contains `manifest.json`
+
+> ⚠️ Don't delete or move the folder after installing, or the extension will stop working.
+
+### 🔄 Updating
+Replace the files, then click the **Reload 🔄** button on the extension card.
 
 ---
 
-## 🧪 خطة الفحص السريع (Phase 6 Self-Tests)
+## 🧭 How to Use
 
-1. في صفحة الإضافات، افتح وحدة تحكم الـ Service Worker (اضغط على رابط `service worker` أو `background page`).
-2. اكتب في الـ Console:
+1. 🔑 Log in to Facebook in the same browser
+2. 🧩 Open the extension popup
+3. 📥 Click **Fetch Groups** to load your groups
+4. ✍️ Write your post and add images
+5. ☑️ Choose your groups
+6. ⚙️ Adjust the timing if you like
+7. ▶️ Click **Start Posting** and confirm the summary (number of groups, estimated time, mode)
+
+---
+
+## ⚙️ Settings Reference
+
+| Key | Type | Default |
+|---|---|---|
+| `baseDelaySec` | number | `90` |
+| `addMinSec` | number | `1` |
+| `addMaxSec` | number | `10` |
+| `mode` | `"auto"` \| `"semi"` | `"auto"` |
+| `stripMarkdown` | boolean | `true` |
+| `imageMode` | `"all"` \| `"first"` \| `"random"` | `"all"` |
+| `allowTextOnlyFallback` | boolean | `true` |
+| `spintaxEnabled` | boolean | `true` |
+| `templateRotation` | `"fixed"` \| `"round_robin"` \| `"random"` | `"fixed"` |
+| `shuffleOrder` | boolean | `false` |
+| `verifyPosts` | boolean | `true` |
+
+---
+
+## 🧪 Self-Tests
+
+1. Open `chrome://extensions/` and click **service worker** on the extension
+2. In the Console, run:
    ```javascript
    runSelfTests()
    ```
-3. ستظهر نتيجة الفحص الشامل بنجاح تام:
+3. Expected result:
    ```text
-   [FBGP] Self-Tests Finished: 42/42 Passed!
+   [FBGP] Self-Tests Finished: 42/42 Passed! ✅
    ```
-4. يمكنك أيضًا تشغيل الفحص الكامل من سطر الأوامر عبر:
+4. Full verification from the terminal:
    ```bash
    node test-full-verification.js
    ```
-   والتي تؤكد اجتياز **59/59 اختبارًا** بنسبة 100%.
+   ✅ **59/59 tests passed**
 
 ---
 
-## 📋 ماذا ترسل إذا واجهت أي استفسار أو مشكلة؟
-إذا واجهت أي مشكلة أثناء النشر:
-1. افتح نافذة الإضافة وانزل لقسم **السجل وسجلات التشخيص (Logs)** أو افتح نافذة التشغيل (`runner.html`).
-2. اضغط على زر **"📋 نسخ السجل"**.
-3. يحتوي السجل على تفاصيل دقيقة وتشخيص كامل (حتى 3000 حرف) لموقع الخطأ، والصق السجل لنساعدك فورًا.
+## 🆘 Something went wrong?
+
+1. 📋 Open the extension and scroll to **Logs**
+2. 🖱️ Click **Copy Log** (up to 3000 characters of diagnostics)
+3. 🐛 Open an **[Issue](../../issues)** and paste the log
+
+---
+
+## 🧱 Tech Stack
+
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
+![Chrome Extensions](https://img.shields.io/badge/Chrome%20Extensions-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)
+
+---
+
+## ⚠️ Disclaimer
+
+> 🚨 This tool is **not affiliated with Facebook / Meta**.
+> Automated posting may violate Facebook's Terms of Service and can lead to **temporary restrictions or account bans**.
+> Use it **responsibly and at your own risk**, with sensible delays, and follow each group's rules. 🙏
+
+---
+
+## 📄 License
+
+Released under the **MIT License** 📝
+
+---
+
+<div align="center">
+
+### 💙 Built by [Ammar](https://github.com/myammar864-ux)
+
+⭐ **If this helped you, star the repo!** ⭐
+
+</div>
